@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # 1. خدمة تطبيق DataPulse GIE-X Core
+  app:
+    build: .
+    container_name: datapulse_gie_x_core
+    restart: always
+    # سيتم تعيين المنفذ في المرحلة 5 لتحقيق أسرع تشغيل
+    ports:
+      - "8000:8000"
+    # تحميل متغيرات البيئة من ملف .env
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      # ربط مجلد src فقط لتقليل حجم الصورة النهائية
+      - ./src:/app/src
+      
+  # 2. خدمة قاعدة البيانات PostgreSQL الآمنة
+  db:
+    image: postgres:15-alpine
+    container_name: datapulse_postgres_db
+    restart: always
+    # استخدام متغيرات البيئة من ملف .env
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+      # التأكد من تشغيل مخطط قاعدة البيانات عند بدء التشغيل
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    # لا حاجة لتعريض المنفذ 5432 للخارج في بيئة الإنتاج
+    
+  # 3. خدمة Redis للتخزين المؤقت والمهام غير المتزامنة
+  redis:
+    image: redis:7-alpine
+    container_name: datapulse_redis
+    restart: always
+    # لا حاجة لتعريض المنفذ 6379 للخارج في بيئة الإنتاج
+
+volumes:
+  postgres_data:

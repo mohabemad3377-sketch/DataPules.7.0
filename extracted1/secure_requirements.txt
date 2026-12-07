@@ -1,0 +1,12 @@
+Flask
+Flask-CORS
+psycopg2-binary
+bcrypt
+cryptography
+pyotp
+pyjwt
+redis
+email-validator
+flask-limiter
+openai
+tiktoken
